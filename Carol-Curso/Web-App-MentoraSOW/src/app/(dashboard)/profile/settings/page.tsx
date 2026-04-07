@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useSession } from "next-auth/react"
-import { User, Mail, Shield, AlertCircle, Save, Camera, Lock } from "lucide-react"
+import { User, Shield, AlertCircle, Save, Camera, Lock } from "lucide-react"
 import { useRouter } from "next/navigation"
 
 export default function SettingsPage() {
