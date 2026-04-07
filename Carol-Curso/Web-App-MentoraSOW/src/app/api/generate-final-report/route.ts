@@ -18,7 +18,7 @@ export async function POST(req: Request) {
                 reports: {
                     where: {
                         stageId: {
-                            in: [1, 2, 3, 4, 5] // Todos os 5 laudos
+                            in: [1, 2, 3, 4, 5] // Os 5 laudos
                         }
                     },
                     orderBy: { stageId: 'asc' }
