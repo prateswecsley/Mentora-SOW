@@ -8,10 +8,16 @@ import { ReportSection } from "@/components/ReportSection"
 import { Loader2 } from "lucide-react"
 import { archetypeQuestionsData } from "@/data/archetypeQuestions"
 
+export interface Question {
+    id: number
+    title: string
+    tip: string
+    example: string
+}
+
 interface StageClientProps {
     stageId: number
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    questions: any[]
+    questions: Question[]
     initialAnswers: Record<string, string>
     initialReport?: string | null
 }
