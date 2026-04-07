@@ -32,7 +32,7 @@ export default function SettingsPage() {
             setMessage({ type: 'success', text: "Perfil atualizado com sucesso!" })
             router.refresh()
 
-        } catch (error) {
+        } catch {
             setMessage({ type: 'error', text: "Erro ao salvar alterações. Tente novamente." })
         } finally {
             setIsLoading(false)
