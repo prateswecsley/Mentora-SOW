@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { redirect } from "next/navigation"
 import { QuestionBlock } from "@/components/QuestionBlock"
 import { ReportSection } from "@/components/ReportSection"
-import { StageClient } from "./client" // We'll create this client component
+import { StageClient, Question } from "./client" // We'll create this client component
 
 export default async function StagePage({ params }: { params: Promise<{ id: string }> }) {
     const session = await getServerSession(authOptions)
@@ -25,8 +25,7 @@ export default async function StagePage({ params }: { params: Promise<{ id: stri
     const report = user?.reports[0]?.report
 
     // Define questions for each stage
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let questions: any[] = []
+    let questions: Question[] = []
     let stageTitle = ""
     let stageDescription = ""
 
