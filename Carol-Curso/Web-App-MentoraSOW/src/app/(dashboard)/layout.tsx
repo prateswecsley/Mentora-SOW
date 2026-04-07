@@ -17,7 +17,13 @@ export default async function DashboardLayout({
 
     const user = await prisma.user.findUnique({
         where: { email: session.user?.email || "" },
-        include: { reports: true },
+        include: {
+            reports: {
+                select: {
+                    stageId: true,
+                },
+            },
+        },
     })
 
     const completedStages = user?.reports.map((r) => r.stageId) || []
