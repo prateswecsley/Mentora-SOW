@@ -1,7 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { Lightbulb, Sparkles } from "lucide-react"
+import { Sparkles } from "lucide-react"
 
 interface ArchetypeOption {
     letter: string
@@ -25,16 +24,7 @@ export function ArchetypeQuestionBlock({
     onChange,
     onSave,
 }: ArchetypeQuestionBlockProps) {
-    const [selectedLetters, setSelectedLetters] = useState<string[]>([])
-
-    // Parse initial value
-    useEffect(() => {
-        if (value) {
-            const letters = value.split(',').map(l => l.trim()).filter(l => l)
-            setSelectedLetters(letters)
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value])
+    const selectedLetters = value ? value.split(',').map(l => l.trim()).filter(l => l) : []
 
     const toggleLetter = (letter: string) => {
         let newSelection: string[]
@@ -52,7 +42,6 @@ export function ArchetypeQuestionBlock({
             }
         }
 
-        setSelectedLetters(newSelection)
         const newValue = newSelection.join(', ')
         onChange(newValue)
     }
