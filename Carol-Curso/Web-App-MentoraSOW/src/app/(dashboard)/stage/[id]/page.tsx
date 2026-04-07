@@ -2,8 +2,6 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { redirect } from "next/navigation"
-import { QuestionBlock } from "@/components/QuestionBlock"
-import { ReportSection } from "@/components/ReportSection"
 import { StageClient } from "./client" // We'll create this client component
 
 export default async function StagePage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,7 +19,14 @@ export default async function StagePage({ params }: { params: Promise<{ id: stri
         },
     })
 
-    const savedAnswers = user?.answers[0]?.answers ? JSON.parse(user.answers[0].answers) : {}
+    let savedAnswers = {}
+    if (user?.answers[0]?.answers) {
+        try {
+            savedAnswers = JSON.parse(user.answers[0].answers)
+        } catch (e) {
+            console.error("Failed to parse answers JSON:", e)
+        }
+    }
     const report = user?.reports[0]?.report
 
     // Define questions for each stage
