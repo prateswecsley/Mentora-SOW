@@ -8,14 +8,6 @@ import { SYSTEM_PROMPT } from './systemPrompt';
 async function callOpenAI(userMessage, responseFormat = 'text') {
     const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
 
-    // Debug logging
-    console.log('Tentando chamar OpenAI API...');
-    if (apiKey) {
-        console.log('API Key encontrada (inicia com):', apiKey.substring(0, 7) + '...');
-    } else {
-        console.error('API Key NÃO encontrada!');
-    }
-
     if (!apiKey) {
         console.error('API Key is missing!');
         throw new Error('Chave da API não configurada. Verifique o arquivo .env');
