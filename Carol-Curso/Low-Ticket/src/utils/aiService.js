@@ -1,6 +1,9 @@
 import OpenAI from 'openai';
 import { SYSTEM_PROMPT } from './systemPrompt';
 
+const JSON_BLOCK_REGEX = /```json\n?/g;
+const BLOCK_REGEX = /```\n?/g;
+
 // Initialize OpenAI client
 // const openai = new OpenAI({ ... });
 
@@ -100,7 +103,7 @@ Retorne APENAS um objeto JSON válido no seguinte formato (sem markdown, sem \`\
     try {
         const response = await callOpenAI(userMessage);
         // Remove markdown code blocks if present
-        const cleanResponse = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        const cleanResponse = response.replace(JSON_BLOCK_REGEX, '').replace(BLOCK_REGEX, '').trim();
         return JSON.parse(cleanResponse);
     } catch (error) {
         console.error('Erro ao gerar análise de mercado:', error);
@@ -151,7 +154,7 @@ Retorne APENAS um objeto JSON válido no seguinte formato (sem markdown, sem \`\
 
     try {
         const response = await callOpenAI(userMessage);
-        const cleanResponse = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        const cleanResponse = response.replace(JSON_BLOCK_REGEX, '').replace(BLOCK_REGEX, '').trim();
         return JSON.parse(cleanResponse);
     } catch (error) {
         console.error('Erro ao gerar relatório estratégico:', error);
@@ -253,7 +256,7 @@ IMPORTANTE:
 
     try {
         const response = await callOpenAI(userMessage);
-        const cleanResponse = response.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        const cleanResponse = response.replace(JSON_BLOCK_REGEX, '').replace(BLOCK_REGEX, '').trim();
         const products = JSON.parse(cleanResponse);
 
         // Ensure the third product has aiHelp
