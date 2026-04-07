@@ -74,7 +74,7 @@ export function ChatInterface() {
         if (currentSphereData) {
             setSuggestions(currentSphereData.topics)
         }
-    }, [selectedSphere, currentSphereData?.topics])
+    }, [selectedSphere, currentSphereData?.topics, currentSphereData])
 
     const scrollToBottom = () => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
