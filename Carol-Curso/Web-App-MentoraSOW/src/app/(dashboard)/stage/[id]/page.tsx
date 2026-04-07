@@ -2,8 +2,6 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { redirect } from "next/navigation"
-import { QuestionBlock } from "@/components/QuestionBlock"
-import { ReportSection } from "@/components/ReportSection"
 import { StageClient } from "./client" // We'll create this client component
 
 export default async function StagePage({ params }: { params: Promise<{ id: string }> }) {
