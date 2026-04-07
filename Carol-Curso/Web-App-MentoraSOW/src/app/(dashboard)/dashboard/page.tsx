@@ -35,11 +35,22 @@ export default async function DashboardPage() {
     ]
 
     // Check which stages are completed (have reports)
-    const completedStages = new Set(user?.reports.map(r => r.stageId) || [])
+    const completedStages = new Set<number>()
+    if (user?.reports) {
+        for (const r of user.reports) {
+            completedStages.add(r.stageId)
+        }
+    }
 
     // Check which stages have answers but no report (in progress)
-    const stagesWithAnswers = new Set(user?.answers.map(a => a.stageId) || [])
-    const inProgressStages = Array.from(stagesWithAnswers).filter(id => !completedStages.has(id))
+    const inProgressStages: number[] = []
+    if (user?.answers) {
+        for (const a of user.answers) {
+            if (!completedStages.has(a.stageId) && !inProgressStages.includes(a.stageId)) {
+                inProgressStages.push(a.stageId)
+            }
+        }
+    }
 
     // Current stage is the first in-progress stage, or the next uncompleted stage
     let currentStage = null
