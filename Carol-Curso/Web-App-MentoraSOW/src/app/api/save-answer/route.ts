@@ -10,13 +10,15 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
 
-    const { stageId, answers } = await req.json()
-
-    if (!stageId || !answers) {
-        return NextResponse.json({ error: "Missing fields" }, { status: 400 })
-    }
-
     try {
+        const payload = await req.json()
+
+        if (!payload || !payload.stageId || !payload.answers) {
+            return NextResponse.json({ error: "Missing fields" }, { status: 400 })
+        }
+
+        const { stageId, answers } = payload
+
         const user = await prisma.user.findUnique({
             where: { email: session.user.email },
         })
