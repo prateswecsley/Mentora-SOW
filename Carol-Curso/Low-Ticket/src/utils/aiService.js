@@ -1,12 +1,21 @@
 import OpenAI from 'openai';
-import { SYSTEM_PROMPT } from './systemPrompt';
+import { SYSTEM_PROMPT } from './systemPrompt.js';
 
 // Initialize OpenAI client
 // const openai = new OpenAI({ ... });
 
+const responseCache = new Map();
+
 // Helper function to call OpenAI API
 async function callOpenAI(userMessage, responseFormat = 'text') {
     const apiKey = import.meta.env.VITE_OPENAI_API_KEY;
+
+    const cacheKey = userMessage;
+
+    if (responseCache.has(cacheKey)) {
+        console.log('Usando resposta do cache.');
+        return responseCache.get(cacheKey);
+    }
 
     // Debug logging
     console.log('Tentando chamar OpenAI API...');
@@ -21,43 +30,49 @@ async function callOpenAI(userMessage, responseFormat = 'text') {
         throw new Error('Chave da API não configurada. Verifique o arquivo .env');
     }
 
-    try {
-        const response = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${apiKey}`
-            },
-            body: JSON.stringify({
-                model: 'gpt-4',
-                messages: [
-                    { role: 'system', content: SYSTEM_PROMPT },
-                    { role: 'user', content: userMessage }
-                ],
-                temperature: 0.7,
-                max_tokens: 2000
-            })
-        });
+    const fetchPromise = (async () => {
+        try {
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${apiKey}`
+                },
+                body: JSON.stringify({
+                    model: 'gpt-4',
+                    messages: [
+                        { role: 'system', content: SYSTEM_PROMPT },
+                        { role: 'user', content: userMessage }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 2000
+                })
+            });
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            console.error('OpenAI API Error Details:', errorData);
-            throw new Error(errorData.error?.message || `Erro HTTP: ${response.status}`);
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                console.error('OpenAI API Error Details:', errorData);
+                throw new Error(errorData.error?.message || `Erro HTTP: ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        } catch (error) {
+            responseCache.delete(cacheKey); // Remove do cache se der erro para permitir retry
+            console.error('Erro ao chamar OpenAI:', error);
+
+            let errorMessage = error.message;
+            if (errorMessage.includes('Failed to fetch')) {
+                errorMessage = 'Erro de conexão. Verifique sua internet, VPN, ou se algum bloqueador de anúncios está impedindo o acesso à API da OpenAI.';
+            }
+
+            alert(`Erro na API da OpenAI: ${errorMessage}. Usando dados de exemplo.`);
+            throw new Error('Erro ao gerar conteúdo. Por favor, tente novamente.');
         }
+    })();
 
-        const data = await response.json();
-        return data.choices[0].message.content;
-    } catch (error) {
-        console.error('Erro ao chamar OpenAI:', error);
-
-        let errorMessage = error.message;
-        if (errorMessage.includes('Failed to fetch')) {
-            errorMessage = 'Erro de conexão. Verifique sua internet, VPN, ou se algum bloqueador de anúncios está impedindo o acesso à API da OpenAI.';
-        }
-
-        alert(`Erro na API da OpenAI: ${errorMessage}. Usando dados de exemplo.`);
-        throw new Error('Erro ao gerar conteúdo. Por favor, tente novamente.');
-    }
+    responseCache.set(cacheKey, fetchPromise);
+    return fetchPromise;
 }
 
 export async function generateMarketAnalysis(step1Answers) {
