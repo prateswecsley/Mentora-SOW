@@ -343,7 +343,7 @@ REGRAS OBRIGATÓRIAS:
         return NextResponse.json({ report: finalReport })
 
     } catch (error) {
-        console.error("Error generating final report:", error)
-        return NextResponse.json({ error: "Internal Server Error" }, { status: 500 })
+        console.error("Final report generation error:", error)
+        return NextResponse.json({ error: "Failed to generate report" }, { status: 500 })
     }
 }
